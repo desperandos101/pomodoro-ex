@@ -1,12 +1,46 @@
 import sched, time
-from PIL import ImageGrab
+import pyscreenshot as ImageGrab
+from pymonctl import getAllMonitors
 
-s = sched.scheduler(time.time, time.sleep)
+# Monitor selection
+monitors = getAllMonitors()
+monitor = None
+if len(monitors) > 1:
+    print(f"Multiple monitors detected!")
+    for i in range(len(monitors)):
+        m = monitors[i]
+        print(f"MONITOR {i+1}: {m.size}{" (PRIMARY)" if m.isPrimary else ""}")
+
+    while not monitor:
+        try:
+            selection = int(input("Which would you like?: "))
+        except ValueError:
+            print("Invalid input.")
+        if 0 < selection <= len(monitors):
+            monitor = monitors[selection - 1]
+            print(f"Monitor {selection} selected.")
+        else:
+            print(f"Monitor {selection} is not among the listed options.")
+
+elif len(monitors) == 1:
+    print(f"Only one monitor detected.")
+    monitor = monitors[0]
+
+else:
+    print(f"No monitors detected???")
+    exit(-1)
+
+# Set up screenshots
+bounding_box = (monitor.box.left, monitor.box.top, monitor.box.left + monitor.box.width, monitor.box.top + monitor.box.height)
 
 def grab(i):
-    ImageGrab.grab(all_screens=False).save(f"your world {i}.png")
+    ImageGrab.grab(bbox=bounding_box).save(f"your world {i}.png")
     print(time.time())
 
+# Schedule and run
+s = sched.scheduler(time.time, time.sleep)
 for i in range(10):
     s.enter(i, 1, grab, argument=(i,))
 s.run()
+
+print("All done!")
