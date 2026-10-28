@@ -1,5 +1,7 @@
+import numpy
 import cv2
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 import sched, time
 import pyscreenshot as ImageGrab
 from pymonctl import getAllMonitors
@@ -7,6 +9,7 @@ from pymonctl import getAllMonitors
 # Params
 interval = 1
 duration = 10
+thread_count = 2
 pic_name = "your world"
 output_path = "output"
 
@@ -39,30 +42,32 @@ else:
     exit(-1)
 
 # Set up screenshots
+images = []
 bounding_box = (monitor.box.left, monitor.box.top, monitor.box.left + monitor.box.width, monitor.box.top + monitor.box.height)
 
 def grab(i):
     print("IMAGE " + str(i))
     t = time.time()
-    img = ImageGrab.grab(bbox=bounding_box)
+    images.append(ImageGrab.grab(bbox=bounding_box))
     tg = time.time() - t
     print("GRAB: " + str(tg))
-    img.save(f"{output_path}/{pic_name} {i}.png")
-    ts = time.time() - t - tg
-    print("SAVE: " + str(ts))
 
 # Schedule and run
-print("Scheduling...")
-s = sched.scheduler(time.time, time.sleep)
-for i in range(duration):
-    s.enter(i*interval, 1, grab, argument=(i,))
+def schedule(offset):
+    s = sched.scheduler(time.time, time.sleep)
+    for i in range(offset, duration, thread_count):
+        s.enter(i*interval, 1, grab, argument=(i,))
+    s.run()
 
 output_directory = Path(output_path)
 if not output_directory.is_dir():
     output_directory.mkdir()
 
-print("Running...")
-s.run()
+print("Scheduling and running...")
+with ThreadPoolExecutor(max_workers=thread_count) as exec:
+    exec.submit(schedule, 0)
+    exec.submit(schedule, 1)
+
 print("Finished.")
 
 # Create timelapse
@@ -72,9 +77,7 @@ video = cv2.VideoWriter(filename=output_path+'/video.mp4v',
                         fps=10,
                         frameSize=(monitor.box.width, monitor.box.height))
 for i in range(duration):
-    file_path = output_path + "/" + pic_name + " " + str(i) + ".png"
-    video.write(cv2.imread(file_path))
-    Path(file_path).unlink()
+    video.write(numpy.array(images[i]))
 
 cv2.destroyAllWindows()
 video.release()
