@@ -24,9 +24,10 @@ if len(monitors) > 1:
 
     while not monitor:
         try:
-            selection = int(input("Which would you like?: "))
+            selection = int(input("Which would you like?: ").strip())
         except ValueError:
             print("Invalid input.")
+            continue
         if 0 < selection <= len(monitors):
             monitor = monitors[selection - 1]
             print(f"Monitor {selection} selected.")
