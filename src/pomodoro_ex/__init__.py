@@ -46,6 +46,7 @@ def grab(i):
     print(time.time())
 
 # Schedule and run
+print("Scheduling...")
 s = sched.scheduler(time.time, time.sleep)
 for i in range(duration):
     s.enter(i*interval, 1, grab, argument=(i,))
@@ -54,9 +55,12 @@ output_directory = Path(output_path)
 if not output_directory.is_dir():
     output_directory.mkdir()
 
+print("Running...")
 s.run()
+print("Finished!")
 
 # Create timelapse
+print("Creating timelapse...")
 video = cv2.VideoWriter(filename=output_path+'/video.mp4v',
                         fourcc=cv2.VideoWriter.fourcc(*'mp4v'),
                         fps=10,
