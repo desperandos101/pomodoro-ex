@@ -1,3 +1,4 @@
+import cv2
 from pathlib import Path
 import sched, time
 import pyscreenshot as ImageGrab
@@ -6,6 +7,7 @@ from pymonctl import getAllMonitors
 # Params
 interval = 1
 duration = 10
+pic_name = "your world"
 output_path = "output"
 
 # Monitor selection
@@ -40,7 +42,7 @@ else:
 bounding_box = (monitor.box.left, monitor.box.top, monitor.box.left + monitor.box.width, monitor.box.top + monitor.box.height)
 
 def grab(i):
-    ImageGrab.grab(bbox=bounding_box).save(f"{output_path}/your world {i}.png")
+    ImageGrab.grab(bbox=bounding_box).save(f"{output_path}/{pic_name} {i}.png")
     print(time.time())
 
 # Schedule and run
@@ -53,5 +55,16 @@ if not output_directory.is_dir():
     output_directory.mkdir()
 
 s.run()
+
+# Create timelapse
+video = cv2.VideoWriter(filename=output_path+'/video.mp4v',
+                        fourcc=cv2.VideoWriter.fourcc(*'mp4v'),
+                        fps=10,
+                        frameSize=(monitor.box.width, monitor.box.height))
+for i in range(duration):
+    video.write(cv2.imread(output_path + "/" + pic_name + " " + str(i) + ".png"))
+
+cv2.destroyAllWindows()
+video.release()
 
 print("All done!")
