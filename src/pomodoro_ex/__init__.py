@@ -1,3 +1,4 @@
+from pathlib import Path
 import sched, time
 import pyscreenshot as ImageGrab
 from pymonctl import getAllMonitors
@@ -5,6 +6,7 @@ from pymonctl import getAllMonitors
 # Params
 interval = 1
 duration = 10
+output_path = "output"
 
 # Monitor selection
 monitors = getAllMonitors()
@@ -38,13 +40,18 @@ else:
 bounding_box = (monitor.box.left, monitor.box.top, monitor.box.left + monitor.box.width, monitor.box.top + monitor.box.height)
 
 def grab(i):
-    ImageGrab.grab(bbox=bounding_box).save(f"output/your world {i}.png")
+    ImageGrab.grab(bbox=bounding_box).save(f"{output_path}/your world {i}.png")
     print(time.time())
 
 # Schedule and run
 s = sched.scheduler(time.time, time.sleep)
 for i in range(duration):
     s.enter(i*interval, 1, grab, argument=(i,))
+
+output_directory = Path(output_path)
+if not output_directory.is_dir():
+    output_directory.mkdir()
+
 s.run()
 
 print("All done!")
