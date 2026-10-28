@@ -42,8 +42,14 @@ else:
 bounding_box = (monitor.box.left, monitor.box.top, monitor.box.left + monitor.box.width, monitor.box.top + monitor.box.height)
 
 def grab(i):
-    ImageGrab.grab(bbox=bounding_box).save(f"{output_path}/{pic_name} {i}.png")
-    print(time.time())
+    print("IMAGE " + str(i))
+    t = time.time()
+    img = ImageGrab.grab(bbox=bounding_box)
+    tg = time.time() - t
+    print("GRAB: " + str(tg))
+    img.save(f"{output_path}/{pic_name} {i}.png")
+    ts = time.time() - t - tg
+    print("SAVE: " + str(ts))
 
 # Schedule and run
 print("Scheduling...")
