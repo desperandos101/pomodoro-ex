@@ -63,7 +63,7 @@ if not output_directory.is_dir():
 
 print("Running...")
 s.run()
-print("Finished!")
+print("Finished.")
 
 # Create timelapse
 print("Creating timelapse...")
