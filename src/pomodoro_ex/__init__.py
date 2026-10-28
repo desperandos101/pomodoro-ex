@@ -66,7 +66,9 @@ video = cv2.VideoWriter(filename=output_path+'/video.mp4v',
                         fps=10,
                         frameSize=(monitor.box.width, monitor.box.height))
 for i in range(duration):
-    video.write(cv2.imread(output_path + "/" + pic_name + " " + str(i) + ".png"))
+    file_path = output_path + "/" + pic_name + " " + str(i) + ".png"
+    video.write(cv2.imread(file_path))
+    Path(file_path).unlink()
 
 cv2.destroyAllWindows()
 video.release()
