@@ -7,9 +7,9 @@ import pyscreenshot as ImageGrab
 from pymonctl import getAllMonitors
 
 # Params
-interval = 1
+interval = 0.25
 duration = 10
-thread_count = 2
+thread_count = 8
 pic_name = "your world"
 output_path = "output"
 
@@ -43,20 +43,17 @@ else:
     exit(-1)
 
 # Set up screenshots
+photo_count = int(duration/interval)
 images = []
 bounding_box = (monitor.box.left, monitor.box.top, monitor.box.left + monitor.box.width, monitor.box.top + monitor.box.height)
 
 def grab(i):
-    print("IMAGE " + str(i))
-    t = time.time()
     images.append(ImageGrab.grab(bbox=bounding_box))
-    tg = time.time() - t
-    print("GRAB: " + str(tg))
 
 # Schedule and run
 def schedule(offset):
     s = sched.scheduler(time.time, time.sleep)
-    for i in range(offset, duration, thread_count):
+    for i in range(offset, photo_count, thread_count):
         s.enter(i*interval, 1, grab, argument=(i,))
     s.run()
 
@@ -64,20 +61,27 @@ output_directory = Path(output_path)
 if not output_directory.is_dir():
     output_directory.mkdir()
 
+start_time = time.time()
 print("Scheduling and running...")
 with ThreadPoolExecutor(max_workers=thread_count) as exec:
-    exec.submit(schedule, 0)
-    exec.submit(schedule, 1)
+    for i in range(thread_count):
+        exec.submit(schedule, i)
 
 print("Finished.")
+total_time = time.time() - start_time
+
+# Performance report
+print(f"Took {photo_count} photos over {total_time} seconds.\n"
+      f"The process took {total_time - duration} seconds longer than expected.\n"
+      f"PHOTO PER SEC: {total_time/duration}\n")
 
 # Create timelapse
 print("Creating timelapse...")
 video = cv2.VideoWriter(filename=output_path+'/video.avi',
                         fourcc=cv2.VideoWriter.fourcc(*'XVID'),
-                        fps=10,
+                        fps=int(10/interval),
                         frameSize=(monitor.box.width, monitor.box.height))
-for i in range(duration):
+for i in range(photo_count):
     video.write(numpy.flip(numpy.asarray(images[i]), 2))
 
 cv2.destroyAllWindows()
