@@ -73,12 +73,12 @@ print("Finished.")
 
 # Create timelapse
 print("Creating timelapse...")
-video = cv2.VideoWriter(filename=output_path+'/video.mp4v',
-                        fourcc=cv2.VideoWriter.fourcc(*'mp4v'),
+video = cv2.VideoWriter(filename=output_path+'/video.avi',
+                        fourcc=cv2.VideoWriter.fourcc(*'XVID'),
                         fps=10,
                         frameSize=(monitor.box.width, monitor.box.height))
 for i in range(duration):
-    video.write(numpy.array(images[i]))
+    video.write(numpy.flip(numpy.asarray(images[i]), 2))
 
 cv2.destroyAllWindows()
 video.release()
