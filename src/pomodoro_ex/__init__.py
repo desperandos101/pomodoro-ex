@@ -2,9 +2,10 @@ import numpy
 import cv2
 from pathlib import Path
 from multiprocessing import Pool
-import sched, time
-import pyscreenshot as ImageGrab
+import time
 from pymonctl import getAllMonitors
+
+from baseline import schedule
 
 # Params
 interval = 0.25
@@ -14,19 +15,6 @@ pic_name = "your world"
 output_path = "output"
 
 photo_count = int(duration/interval)
-
-# Schedule
-def schedule(offset, bbox):
-    images = []
-
-    def grab(i):
-        images.append(ImageGrab.grab(bbox=bbox))
-    
-    s = sched.scheduler(time.time, time.sleep)
-    for i in range(offset, photo_count, thread_count):
-        s.enter(i*interval, 1, grab, argument=(i,))
-    s.run()
-    return images
 
 if __name__ == '__main__':
     # Monitor selection
@@ -66,7 +54,7 @@ if __name__ == '__main__':
     print("Scheduling and running...")
     if __name__ == "__main__":
         with Pool(thread_count) as pool:
-            image_collection = pool.starmap(schedule, [(i, bounding_box) for i in range(thread_count)])
+            image_collection = pool.starmap(schedule, [(range(i, photo_count, thread_count), interval, bounding_box) for i in range(thread_count)])
 
     images = [image_collection[i%thread_count][i//thread_count] for i in range(photo_count)]
         
