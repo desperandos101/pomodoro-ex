@@ -11,7 +11,6 @@ from baseline import schedule
 interval = 0.25
 duration = 10
 thread_count = 8
-pic_name = "your world"
 output_path = "output"
 
 photo_count = int(duration/interval)
