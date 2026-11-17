@@ -6,13 +6,7 @@ import sched
 import time
 import pyscreenshot as ImageGrab
 
-# Params
-interval = 0.25
-duration = 10
-thread_count = 8
 output_path = "output"
-
-photo_count = int(duration/interval)
 
 def schedule(r, interval, bbox):
     images = []
@@ -26,7 +20,10 @@ def schedule(r, interval, bbox):
     print("FUCK")
     return images
 
-def record(monitor):
+def record(monitor, duration, multiplier, interval, output_name):
+    photo_count = int(duration/interval)
+    thread_count = int(2/interval)
+
     # Set up screenshots
     bounding_box = (monitor.box.left, monitor.box.top, monitor.box.left + monitor.box.width, monitor.box.top + monitor.box.height)
 
@@ -52,9 +49,9 @@ def record(monitor):
 
     # Create timelapse
     print("Creating timelapse...")
-    video = cv2.VideoWriter(filename=output_path+'/video.avi',
+    video = cv2.VideoWriter(filename=output_path+'/'+output_name+'.avi',
                             fourcc=cv2.VideoWriter.fourcc(*'XVID'),
-                            fps=int(10/interval),
+                            fps=int(multiplier/interval),
                             frameSize=(monitor.box.width, monitor.box.height))
     for i in range(photo_count):
         video.write(numpy.flip(numpy.asarray(images[i]), 2))
@@ -63,4 +60,3 @@ def record(monitor):
     video.release()
 
     print("All done!")
-    

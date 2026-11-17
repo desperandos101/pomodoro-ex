@@ -1,8 +1,24 @@
 from pymonctl import getAllMonitors
 from recorder import record
 
+def intput(prompt, default):
+    while True:
+        try:
+            result = input(prompt).strip()
+            if not result:
+                return default
+            return int(result)
+        except ValueError:
+            print("Invalid input.")
+            continue
+
 if __name__ == "__main__":
+    # Params
     print("Hi! Welcome to the timelapser.")
+    duration = intput("How long (in seconds) do you want the timelapser to record for? (default: 60)", 60)
+    multiplier = intput("How fast do you want the timelapser to be compared to original footage? Enter a multiplier. (default: 10)", 10)
+    interval = 1.0 / float(intput("How many photos do you want to be taken per second? (default: 1)", 1))
+    output_name = input("What to call the output video? (default: 'video')") or "video"
 
     monitors = getAllMonitors()
     monitor = None
@@ -29,4 +45,4 @@ if __name__ == "__main__":
         print(f"No monitors detected???")
         exit(-1)
 
-    record()
+    record(monitor, duration, multiplier, interval, output_name)
