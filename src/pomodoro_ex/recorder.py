@@ -2,6 +2,7 @@ import numpy
 import cv2
 from pathlib import Path
 import multiprocessing as mp
+import signal
 import sched
 import time
 import pyscreenshot as ImageGrab
@@ -15,6 +16,12 @@ def schedule(r, interval, bbox, shared_list, lock):
             shared_list.append(image)
     
     s = sched.scheduler(time.time, time.sleep)
+
+    def abort(sig, frame):
+        while not s.empty():
+            s.cancel()
+    
+    signal.signal(signal.SIGINT, abort)
     for i in r:
         s.enter(i*interval, 1, grab, argument=(i,))
     s.run()
@@ -25,7 +32,13 @@ def watch_and_write(shared_list, lock, name, fps, size, photo_count):
                             fourcc=cv2.VideoWriter.fourcc(*'XVID'),
                             fps=fps,
                             frameSize=size)
+    
     images_left = photo_count
+    def abort(sig, frame):
+        nonlocal images_left
+        images_left = len(shared_list)
+    signal.signal(signal.SIGINT, abort)
+    
     while images_left > 0:
         if shared_list:
             with lock:
@@ -54,8 +67,12 @@ def record(monitor, duration, multiplier, interval, output_name):
         images = manager.list()
         p = mp.Process(target=watch_and_write, args=(images, lock, output_name, int(multiplier/interval), (monitor.box.width, monitor.box.height), photo_count))
         p.start()
-        pool.starmap(schedule, [(range(i, photo_count, thread_count), interval, bounding_box, images, lock) for i in range(thread_count)])
-        p.join()
+        try:
+            pool.starmap(schedule, [(range(i, photo_count, thread_count), interval, bounding_box, images, lock) for i in range(thread_count)])
+        except KeyboardInterrupt:
+            print("Recording interrupted!")
+        finally:
+            p.join()
         
 
     print("Finished.")
