@@ -21,19 +21,19 @@ def schedule(r, interval, bbox, shared_list, lock):
     print("FUCK")
 
 def watch_and_write(shared_list, lock, name, fps, size, photo_count):
-        video = cv2.VideoWriter(filename=output_path+'/'+name+'.avi',
-                                fourcc=cv2.VideoWriter.fourcc(*'XVID'),
-                                fps=fps,
-                                frameSize=size)
-        images_left = photo_count
-        while images_left > 0:
-            if shared_list:
-                with lock:
-                    image = shared_list.pop(0)
-                    video.write(numpy.flip(numpy.array(image), 2))
-                    images_left -= 1
-        cv2.destroyAllWindows()
-        video.release()
+    video = cv2.VideoWriter(filename=output_path+'/'+name+'.avi',
+                            fourcc=cv2.VideoWriter.fourcc(*'XVID'),
+                            fps=fps,
+                            frameSize=size)
+    images_left = photo_count
+    while images_left > 0:
+        if shared_list:
+            with lock:
+                image = shared_list.pop(0)
+                video.write(numpy.flip(numpy.array(image), 2))
+                images_left -= 1
+    cv2.destroyAllWindows()
+    video.release()
 
 def record(monitor, duration, multiplier, interval, output_name):
     photo_count = int(duration/interval)
