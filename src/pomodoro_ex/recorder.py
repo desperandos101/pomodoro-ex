@@ -8,17 +8,17 @@ import pyscreenshot as ImageGrab
 
 output_path = "output"
 
-def schedule(r, interval, bbox):
-    images = []
+def schedule(r, interval, bbox, shared_list, lock):
     def grab(i):
-        images.append(ImageGrab.grab(bbox=bbox))
+        image = ImageGrab.grab(bbox=bbox)
+        with lock:
+            shared_list.append(image)
     
     s = sched.scheduler(time.time, time.sleep)
     for i in r:
         s.enter(i*interval, 1, grab, argument=(i,))
     s.run()
     print("FUCK")
-    return images
 
 def record(monitor, duration, multiplier, interval, output_name):
     photo_count = int(duration/interval)
@@ -34,9 +34,10 @@ def record(monitor, duration, multiplier, interval, output_name):
     start_time = time.time()
     print("Scheduling and running...")
     with mp.Pool(thread_count) as pool:
-        image_collection = pool.starmap(schedule, [(range(i, photo_count, thread_count), interval, bounding_box) for i in range(thread_count)])
-
-    images = [image_collection[i%thread_count][i//thread_count] for i in range(photo_count)]
+        manager = mp.Manager()
+        lock = manager.Lock()
+        images = manager.list()
+        pool.starmap(schedule, [(range(i, photo_count, thread_count), interval, bounding_box, images, lock) for i in range(thread_count)])
         
 
     print("Finished.")
