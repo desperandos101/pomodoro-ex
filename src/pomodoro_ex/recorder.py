@@ -1,7 +1,7 @@
 import numpy
 import cv2
 from pathlib import Path
-from multiprocessing import Pool
+import multiprocessing as mp
 import sched
 import time
 import pyscreenshot as ImageGrab
@@ -33,7 +33,7 @@ def record(monitor, duration, multiplier, interval, output_name):
 
     start_time = time.time()
     print("Scheduling and running...")
-    with Pool(thread_count) as pool:
+    with mp.Pool(thread_count) as pool:
         image_collection = pool.starmap(schedule, [(range(i, photo_count, thread_count), interval, bounding_box) for i in range(thread_count)])
 
     images = [image_collection[i%thread_count][i//thread_count] for i in range(photo_count)]
