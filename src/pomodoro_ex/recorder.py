@@ -20,6 +20,21 @@ def schedule(r, interval, bbox, shared_list, lock):
     s.run()
     print("FUCK")
 
+def watch_and_write(shared_list, lock, name, fps, size, photo_count):
+        video = cv2.VideoWriter(filename=output_path+'/'+name+'.avi',
+                                fourcc=cv2.VideoWriter.fourcc(*'XVID'),
+                                fps=fps,
+                                frameSize=size)
+        images_left = photo_count
+        while images_left > 0:
+            if shared_list:
+                with lock:
+                    image = shared_list.pop(0)
+                    video.write(numpy.flip(numpy.array(image), 2))
+                    images_left -= 1
+        cv2.destroyAllWindows()
+        video.release()
+
 def record(monitor, duration, multiplier, interval, output_name):
     photo_count = int(duration/interval)
     thread_count = int(2/interval)
@@ -37,7 +52,10 @@ def record(monitor, duration, multiplier, interval, output_name):
         manager = mp.Manager()
         lock = manager.Lock()
         images = manager.list()
+        p = mp.Process(target=watch_and_write, args=(images, lock, output_name, int(multiplier/interval), (monitor.box.width, monitor.box.height), photo_count))
+        p.start()
         pool.starmap(schedule, [(range(i, photo_count, thread_count), interval, bounding_box, images, lock) for i in range(thread_count)])
+        p.join()
         
 
     print("Finished.")
@@ -47,17 +65,5 @@ def record(monitor, duration, multiplier, interval, output_name):
     print(f"Took {photo_count} photos over {total_time} seconds.\n"
         f"The process took {total_time - duration} seconds longer than expected.\n"
         f"PHOTO PER SEC: {total_time/duration}\n")
-
-    # Create timelapse
-    print("Creating timelapse...")
-    video = cv2.VideoWriter(filename=output_path+'/'+output_name+'.avi',
-                            fourcc=cv2.VideoWriter.fourcc(*'XVID'),
-                            fps=int(multiplier/interval),
-                            frameSize=(monitor.box.width, monitor.box.height))
-    for i in range(photo_count):
-        video.write(numpy.flip(numpy.asarray(images[i]), 2))
-
-    cv2.destroyAllWindows()
-    video.release()
 
     print("All done!")
