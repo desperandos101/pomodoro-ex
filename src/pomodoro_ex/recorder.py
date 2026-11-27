@@ -63,7 +63,6 @@ def record(monitor, duration, multiplier, interval, output_name):
 
     # Performance report
     print(f"Took {photo_count} photos over {total_time} seconds.\n"
-        f"The process took {total_time - duration} seconds longer than expected.\n"
         f"PHOTO PER SEC: {total_time/duration}\n")
 
     print("All done!")
