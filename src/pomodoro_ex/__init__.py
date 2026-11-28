@@ -1,9 +1,10 @@
 import sys
+from time import time
 
 from notifypy import Notify
+from pomodoro_profile import PomodoroProfile
 from pymonctl import getAllMonitors
 from recorder import record
-from timelapse_profile import PomodoroProfile
 
 
 def yes_or_no(prompt):
@@ -22,7 +23,7 @@ def intput(prompt, default):
     """Create an integer prompt for the user."""
     while True:
         try:
-            result = input(prompt+": ").strip()
+            result = input(prompt+f" (default: {default}): ").strip()
             if not result:
                 return default
             return int(result)
@@ -32,10 +33,11 @@ def intput(prompt, default):
 
 def create_profile() -> PomodoroProfile:
     """Prompt the user to configure a recording session."""
-    duration = intput("How long (in seconds) do you want the timelapser to record for? (default: 60)", 60)
-    multiplier = intput("How fast do you want the timelapser to be compared to original footage? Enter a multiplier. (default: 10)", 10)
-    interval = 1.0 / float(intput("How many photos do you want to be taken per second? (default: 1)", 1))
-    output_name = input("What to call the output video? (default: 'video')\n") or "video"
+    duration_work = intput("How long (in minutes) do you want to work for?", 25) * 60
+    duration_break = intput("How long (in minutes) do you want to break for?", 5) * 60
+    multiplier = intput("How fast do you want the timelapse to be compared to original footage? Enter a multiplier.", 10)
+    interval = 1.0 / float(intput("How many photos do you want to be taken per second?", 1))
+    output_name = input("What to call the output video?\n") or str(time())
 
     monitors = getAllMonitors()
     monitor = None
@@ -62,7 +64,7 @@ def create_profile() -> PomodoroProfile:
         print("No monitors detected???")
         sys.exit(-1)
 
-    return PomodoroProfile(duration, multiplier, interval, output_name, monitor)
+    return PomodoroProfile(duration_work, duration_break, multiplier, interval, output_name, monitor)
 
 def main():
     profile = None
@@ -88,6 +90,6 @@ def main():
 
 if __name__ == "__main__":
     # Params
-    print("Hi! Welcome to POMODORO-EX.")
+    print("Hi! Welcome to POMODORO-EX. Let's get some work done today!")
     main()
     print("Main program loop terminated.")
