@@ -4,7 +4,7 @@ from timelapse_profile import TimelapseProfile
 
 def yes_or_no(prompt):
     while True:
-        result = input(prompt).strip().upper()
+        result = input(prompt+'\n').strip().upper()
         if result == 'Y':
             return True
         elif result == 'N':
@@ -16,7 +16,7 @@ def yes_or_no(prompt):
 def intput(prompt, default):
     while True:
         try:
-            result = input(prompt).strip()
+            result = input(prompt+'\n').strip()
             if not result:
                 return default
             return int(result)
