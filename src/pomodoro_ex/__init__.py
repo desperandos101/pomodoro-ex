@@ -82,6 +82,6 @@ def main():
 
 if __name__ == "__main__":
     # Params
-    print("Hi! Welcome to the looping timelapser.")
+    print("Hi! Welcome to POMODORO-EX.")
     main()
     print("Main program loop terminated.")
