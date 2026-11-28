@@ -7,7 +7,7 @@ from pathlib import Path
 import cv2
 import numpy
 import pyscreenshot as ImageGrab
-from timelapse_profile import TimelapseProfile
+from pomodoro_profile import PomodoroProfile
 
 
 def schedule(r, interval, bbox, shared_list, lock):
@@ -29,7 +29,7 @@ def schedule(r, interval, bbox, shared_list, lock):
     print("FUCK")
 
 def watch_and_write(shared_list, lock, name, fps, size, photo_count):
-    video = cv2.VideoWriter(filename=TimelapseProfile.output_path+'/'+name+'.avi',
+    video = cv2.VideoWriter(filename=PomodoroProfile.output_path+'/'+name+'.avi',
                             fourcc=cv2.VideoWriter.fourcc(*'XVID'),
                             fps=fps,
                             frameSize=size)
@@ -49,10 +49,10 @@ def watch_and_write(shared_list, lock, name, fps, size, photo_count):
     cv2.destroyAllWindows()
     video.release()
 
-def record(profile: TimelapseProfile):
+def record(profile: PomodoroProfile):
     # Set up screenshots
 
-    output_directory = Path(TimelapseProfile.output_path)
+    output_directory = Path(PomodoroProfile.output_path)
     if not output_directory.is_dir():
         output_directory.mkdir()
 

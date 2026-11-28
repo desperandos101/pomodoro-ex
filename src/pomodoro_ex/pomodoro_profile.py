@@ -1,4 +1,4 @@
-class TimelapseProfile:
+class PomodoroProfile:
     """
     Container for information about a current recording.
     """

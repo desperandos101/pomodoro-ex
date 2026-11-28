@@ -3,7 +3,7 @@ import sys
 from notifypy import Notify
 from pymonctl import getAllMonitors
 from recorder import record
-from timelapse_profile import TimelapseProfile
+from timelapse_profile import PomodoroProfile
 
 
 def yes_or_no(prompt):
@@ -30,7 +30,7 @@ def intput(prompt, default):
             print("Invalid input.")
             continue
 
-def create_profile() -> TimelapseProfile:
+def create_profile() -> PomodoroProfile:
     """Prompt the user to configure a recording session."""
     duration = intput("How long (in seconds) do you want the timelapser to record for? (default: 60)", 60)
     multiplier = intput("How fast do you want the timelapser to be compared to original footage? Enter a multiplier. (default: 10)", 10)
@@ -62,7 +62,7 @@ def create_profile() -> TimelapseProfile:
         print("No monitors detected???")
         sys.exit(-1)
 
-    return TimelapseProfile(duration, multiplier, interval, output_name, monitor)
+    return PomodoroProfile(duration, multiplier, interval, output_name, monitor)
 
 def main():
     profile = None
@@ -72,7 +72,7 @@ def main():
             profile = create_profile()
 
         record(profile)
-        
+
         notification = Notify()
         notification.title = "POMODORO-EX"
         notification.message = "Break time!"
