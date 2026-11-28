@@ -6,8 +6,7 @@ import signal
 import sched
 import time
 import pyscreenshot as ImageGrab
-
-output_path = "output"
+from timelapse_profile import TimelapseProfile
 
 def schedule(r, interval, bbox, shared_list, lock):
     def grab(i):
@@ -28,7 +27,7 @@ def schedule(r, interval, bbox, shared_list, lock):
     print("FUCK")
 
 def watch_and_write(shared_list, lock, name, fps, size, photo_count):
-    video = cv2.VideoWriter(filename=output_path+'/'+name+'.avi',
+    video = cv2.VideoWriter(filename=TimelapseProfile.output_path+'/'+name+'.avi',
                             fourcc=cv2.VideoWriter.fourcc(*'XVID'),
                             fps=fps,
                             frameSize=size)
@@ -48,27 +47,30 @@ def watch_and_write(shared_list, lock, name, fps, size, photo_count):
     cv2.destroyAllWindows()
     video.release()
 
-def record(monitor, duration, multiplier, interval, output_name):
-    photo_count = int(duration/interval)
-    thread_count = int(2/interval)
-
+def record(profile: TimelapseProfile):
     # Set up screenshots
-    bounding_box = (monitor.box.left, monitor.box.top, monitor.box.left + monitor.box.width, monitor.box.top + monitor.box.height)
 
-    output_directory = Path(output_path)
+    output_directory = Path(TimelapseProfile.output_path)
     if not output_directory.is_dir():
         output_directory.mkdir()
 
     start_time = time.time()
     print("Scheduling and running...")
-    with mp.Pool(thread_count) as pool:
+    with mp.Pool(profile.thread_count) as pool:
         manager = mp.Manager()
         lock = manager.Lock()
         images = manager.list()
-        p = mp.Process(target=watch_and_write, args=(images, lock, output_name, int(multiplier/interval), (monitor.box.width, monitor.box.height), photo_count))
+        p = mp.Process(target=watch_and_write, args=(images, lock, profile.output_name, profile.fps, (profile.monitor.box.width, profile.monitor.box.height), profile.photo_count))
         p.start()
         try:
-            pool.starmap(schedule, [(range(i, photo_count, thread_count), interval, bounding_box, images, lock) for i in range(thread_count)])
+            pool.starmap(schedule, [
+                (
+                    range(i, profile.photo_count, profile.thread_count),
+                    profile.interval,
+                    profile.bounding_box,
+                    images,
+                    lock)
+                for i in range(profile.thread_count)])
         except KeyboardInterrupt:
             print("Recording interrupted!")
         finally:
@@ -79,7 +81,7 @@ def record(monitor, duration, multiplier, interval, output_name):
     total_time = time.time() - start_time
 
     # Performance report
-    print(f"Took {photo_count} photos over {total_time} seconds.\n"
-        f"PHOTO PER SEC: {total_time/duration}\n")
+    print(f"Took {profile.photo_count} photos over {total_time} seconds.\n"
+        f"PHOTO PER SEC: {total_time/profile.duration}\n")
 
     print("All done!")

@@ -1,5 +1,17 @@
 from pymonctl import getAllMonitors
 from recorder import record
+from timelapse_profile import TimelapseProfile
+
+def yes_or_no(prompt):
+    while True:
+        result = input(prompt).strip().upper()
+        if result == 'Y':
+            return True
+        elif result == 'N':
+            return False
+        else:
+            print("Invalid input.")
+            continue
 
 def intput(prompt, default):
     while True:
@@ -12,9 +24,7 @@ def intput(prompt, default):
             print("Invalid input.")
             continue
 
-if __name__ == "__main__":
-    # Params
-    print("Hi! Welcome to the timelapser.")
+def create_profile() -> TimelapseProfile:
     duration = intput("How long (in seconds) do you want the timelapser to record for? (default: 60)", 60)
     multiplier = intput("How fast do you want the timelapser to be compared to original footage? Enter a multiplier. (default: 10)", 10)
     interval = 1.0 / float(intput("How many photos do you want to be taken per second? (default: 1)", 1))
@@ -45,4 +55,27 @@ if __name__ == "__main__":
         print(f"No monitors detected???")
         exit(-1)
 
-    record(monitor, duration, multiplier, interval, output_name)
+    return TimelapseProfile(duration, multiplier, interval, output_name, monitor)
+
+def main():
+    profile = None
+    while True:
+
+        if not profile:
+            profile = create_profile()
+
+        record(profile)
+
+        print("Recording finished!")
+        if yes_or_no("Would you like to record another?"):
+            if yes_or_no("Would you like to reconfigure your recording profile?"):
+                profile = None
+        else:
+            print("Ok!")
+            break
+
+if __name__ == "__main__":
+    # Params
+    print("Hi! Welcome to the looping timelapser.")
+    main()
+    print("Main program loop terminated.")
