@@ -1,6 +1,9 @@
 import multiprocessing as mp
+import os
 import sched
 import signal
+import sys
+import threading
 import time
 from pathlib import Path
 
@@ -20,15 +23,14 @@ def schedule(r, interval, bbox, shared_list, lock):
 
     def abort(sig, frame):
         while not s.empty():
-            s.cancel()
+            s.cancel(s.queue[0])
     
     signal.signal(signal.SIGINT, abort)
     for i in r:
         s.enter(i*interval, 1, grab, argument=(i,))
     s.run()
-    print("FUCK")
 
-def watch_and_write(shared_list, lock, name, fps, size, photo_count):
+def watch_and_write(shared_list, lock, name: str, fps, size, photo_count):
     video = cv2.VideoWriter(filename=PomodoroProfile.output_path+'/'+name+'.avi',
                             fourcc=cv2.VideoWriter.fourcc(*'XVID'),
                             fps=fps,
@@ -49,47 +51,39 @@ def watch_and_write(shared_list, lock, name, fps, size, photo_count):
     cv2.destroyAllWindows()
     video.release()
 
-def record(profile: PomodoroProfile) -> int:
-    
-    signal.signal(signal.SIGALRM, lambda x, y: print("BLEHH!!"))
+def record(profile: PomodoroProfile, run_event) -> int:
 
     output_directory = Path(PomodoroProfile.output_path)
+    output_name = str(time.time())
     if not output_directory.is_dir():
         output_directory.mkdir()
 
-    start_time = time.time()
-    print("Scheduling and running...")
     with mp.Pool(profile.thread_count) as pool:
         manager = mp.Manager()
         lock = manager.Lock()
         images = manager.list()
-        p = mp.Process(target=watch_and_write, args=(images, lock, profile.output_name, profile.fps, (profile.monitor.box.width, profile.monitor.box.height), profile.photo_count))
-        p.start()
+        writer = mp.Process(
+            target=watch_and_write,
+            args=(
+                images,
+                lock,
+                output_name,
+                profile.fps,
+                (profile.monitor.box.width, profile.monitor.box.height),
+                profile.photo_count
+            )
+        )
+        writer.start()
 
         interrupted = False
-        try:
-            pool.starmap(schedule, [
-                (
-                    range(i, profile.photo_count, profile.thread_count),
-                    profile.interval,
-                    profile.bounding_box,
-                    images,
-                    lock)
-                for i in range(profile.thread_count)])
-        except KeyboardInterrupt:
-            print("Recording interrupted!")
-            interrupted = True
-        finally:
-            p.join()
-        
-
-    print("Finished.")
-    total_time = time.time() - start_time
-
-    # Performance report
-    print(f"Took {profile.photo_count} photos over {total_time} seconds.\n"
-        f"PHOTO PER SEC: {total_time/profile.duration}\n")
-
-    print("All done!")
+        pool.starmap(schedule, [
+            (
+                range(i, profile.photo_count, profile.thread_count),
+                profile.interval,
+                profile.bounding_box,
+                images,
+                lock)
+            for i in range(profile.thread_count)])
+        writer.join()
 
     return -1 if interrupted else 0

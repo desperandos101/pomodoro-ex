@@ -11,14 +11,12 @@ class PomodoroProfile:
             duration_break,
             multiplier,
             interval,
-            output_name,
             monitor
         ):
         self.duration = duration_work
         self.duration_break = duration_break
         self.multiplier = multiplier
         self.interval = interval
-        self.output_name = output_name
         self.monitor = monitor
 
         self.fps = int(multiplier/interval)
