@@ -1,12 +1,14 @@
-import numpy
-import cv2
-from pathlib import Path
 import multiprocessing as mp
-import signal
 import sched
+import signal
 import time
+from pathlib import Path
+
+import cv2
+import numpy
 import pyscreenshot as ImageGrab
 from timelapse_profile import TimelapseProfile
+
 
 def schedule(r, interval, bbox, shared_list, lock):
     def grab(i):

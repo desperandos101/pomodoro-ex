@@ -1,10 +1,14 @@
+import sys
+
 from pymonctl import getAllMonitors
 from recorder import record
 from timelapse_profile import TimelapseProfile
 
+
 def yes_or_no(prompt):
+    """Create a yes or no prompt for the user."""
     while True:
-        result = input(prompt+'\n').strip().upper()
+        result = input(prompt+": ").strip().upper()
         if result == 'Y':
             return True
         elif result == 'N':
@@ -14,9 +18,10 @@ def yes_or_no(prompt):
             continue
 
 def intput(prompt, default):
+    """Create an integer prompt for the user."""
     while True:
         try:
-            result = input(prompt+'\n').strip()
+            result = input(prompt+": ").strip()
             if not result:
                 return default
             return int(result)
@@ -25,15 +30,16 @@ def intput(prompt, default):
             continue
 
 def create_profile() -> TimelapseProfile:
+    """Prompt the user to configure a recording session."""
     duration = intput("How long (in seconds) do you want the timelapser to record for? (default: 60)", 60)
     multiplier = intput("How fast do you want the timelapser to be compared to original footage? Enter a multiplier. (default: 10)", 10)
     interval = 1.0 / float(intput("How many photos do you want to be taken per second? (default: 1)", 1))
-    output_name = input("What to call the output video? (default: 'video')") or "video"
+    output_name = input("What to call the output video? (default: 'video')\n") or "video"
 
     monitors = getAllMonitors()
     monitor = None
     if len(monitors) > 1:
-        print(f"Multiple monitors detected!")
+        print("Multiple monitors detected!")
         for i in range(len(monitors)):
             m = monitors[i]
             print(f"MONITOR {i+1}: {m.size}{" (PRIMARY)" if m.isPrimary else ""}")
@@ -49,11 +55,11 @@ def create_profile() -> TimelapseProfile:
             else:
                 print(f"Monitor {selection} is not among the listed options.")
     elif len(monitors) == 1:
-        print(f"Only one monitor detected.")
+        print("Only one monitor detected.")
         monitor = monitors[0]
     else:
-        print(f"No monitors detected???")
-        exit(-1)
+        print("No monitors detected???")
+        sys.exit(-1)
 
     return TimelapseProfile(duration, multiplier, interval, output_name, monitor)
 
