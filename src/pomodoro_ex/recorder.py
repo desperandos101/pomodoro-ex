@@ -1,9 +1,6 @@
 import multiprocessing as mp
-import os
 import sched
 import signal
-import sys
-import threading
 import time
 from pathlib import Path
 

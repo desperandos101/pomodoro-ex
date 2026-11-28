@@ -4,11 +4,9 @@ from argparse import ArgumentParser
 from pathlib import Path
 from time import sleep, time
 
-from cli import yes_or_no
 from configure import create_profile, read_profile
 from notifypy import Notify
 from pomodoro_profile import PomodoroProfile
-from pymonctl import getAllMonitors
 from recorder import record
 
 data_path = "data"
