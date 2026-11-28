@@ -9,5 +9,6 @@ wheels/
 # Virtual environments
 .venv
 
-# Test images
+# Data
 output
+data

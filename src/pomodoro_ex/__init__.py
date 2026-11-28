@@ -1,11 +1,18 @@
 import sys
-from time import time
+from pathlib import Path
+from time import sleep, time
 
 from notifypy import Notify
 from pomodoro_profile import PomodoroProfile
 from pymonctl import getAllMonitors
 from recorder import record
 
+data_path = "data"
+
+def initialize_directory(path):
+    output_directory = Path(path)
+    if not output_directory.is_dir():
+        output_directory.mkdir()
 
 def yes_or_no(prompt):
     """Create a yes or no prompt for the user."""
@@ -66,31 +73,48 @@ def create_profile() -> PomodoroProfile:
 
     return PomodoroProfile(duration_work, duration_break, multiplier, interval, output_name, monitor)
 
-def main():
-    profile = None
-    while True:
+def notify(message):
+    """Create and send custon notification."""
+    notification = Notify()
+    notification.title = "POMODORO-EX"
+    notification.message = message
+    notification.send()
 
-        if not profile:
-            profile = create_profile()
+def main():
+    profile = create_profile()
+    while True:
 
         result = record(profile)
 
         if result == 0:
-            notification = Notify()
-            notification.title = "POMODORO-EX"
-            notification.message = "Break time!"
-            notification.send()
+            notify("Break time!")
 
-        print("Recording finished!")
+        break_start_time = time()
+        caption = input("It's break time! What did you get done this period?\n\n")
+        with open('data/journal.txt', mode="a", newline='\n') as file:
+            file.write(caption+'\n')
+        print("Good work!")
         if yes_or_no("Would you like to record another?"):
             if yes_or_no("Would you like to reconfigure your recording profile?"):
-                profile = None
+                profile = create_profile()
         else:
             print("Ok!")
             break
 
+        time_remaining = break_start_time - time() + profile.duration_break
+        print(f"You have {time_remaining} seconds until your next work period.")
+        if time_remaining > 0:
+            sleep(time_remaining)
+
+        notify("Work time!")
+        
+
 if __name__ == "__main__":
     # Params
     print("Hi! Welcome to POMODORO-EX. Let's get some work done today!")
+
+    initialize_directory(PomodoroProfile.output_path)
+    initialize_directory("data")
+
     main()
     print("Main program loop terminated.")
