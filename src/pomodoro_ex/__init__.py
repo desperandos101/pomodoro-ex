@@ -35,7 +35,7 @@ def create_profile() -> PomodoroProfile:
     """Prompt the user to configure a recording session."""
     duration_work = intput("How long (in minutes) do you want to work for?", 25) * 60
     duration_break = intput("How long (in minutes) do you want to break for?", 5) * 60
-    multiplier = intput("How fast do you want the timelapse to be compared to original footage? Enter a multiplier.", 10)
+    multiplier = intput("How fast do you want the timelapse to be compared to original footage? Enter a multiplier.", 30)
     interval = 1.0 / float(intput("How many photos do you want to be taken per second?", 1))
     output_name = input("What to call the output video?\n") or str(time())
 
