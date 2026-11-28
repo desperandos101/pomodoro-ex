@@ -94,7 +94,7 @@ def main():
         with open('data/journal.txt', mode="a", newline='\n') as file:
             file.write(caption+'\n')
         print("Good work!")
-        if yes_or_no("Would you like to record another?"):
+        if yes_or_no("Would you like to continue?"):
             if yes_or_no("Would you like to reconfigure your recording profile?"):
                 profile = create_profile()
         else:
