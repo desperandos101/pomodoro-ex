@@ -73,12 +73,13 @@ def main():
         if not profile:
             profile = create_profile()
 
-        record(profile)
+        result = record(profile)
 
-        notification = Notify()
-        notification.title = "POMODORO-EX"
-        notification.message = "Break time!"
-        notification.send()
+        if result == 0:
+            notification = Notify()
+            notification.title = "POMODORO-EX"
+            notification.message = "Break time!"
+            notification.send()
 
         print("Recording finished!")
         if yes_or_no("Would you like to record another?"):

@@ -49,8 +49,9 @@ def watch_and_write(shared_list, lock, name, fps, size, photo_count):
     cv2.destroyAllWindows()
     video.release()
 
-def record(profile: PomodoroProfile):
-    # Set up screenshots
+def record(profile: PomodoroProfile) -> int:
+    
+    signal.signal(signal.SIGALRM, lambda x, y: print("BLEHH!!"))
 
     output_directory = Path(PomodoroProfile.output_path)
     if not output_directory.is_dir():
@@ -64,6 +65,8 @@ def record(profile: PomodoroProfile):
         images = manager.list()
         p = mp.Process(target=watch_and_write, args=(images, lock, profile.output_name, profile.fps, (profile.monitor.box.width, profile.monitor.box.height), profile.photo_count))
         p.start()
+
+        interrupted = False
         try:
             pool.starmap(schedule, [
                 (
@@ -75,6 +78,7 @@ def record(profile: PomodoroProfile):
                 for i in range(profile.thread_count)])
         except KeyboardInterrupt:
             print("Recording interrupted!")
+            interrupted = True
         finally:
             p.join()
         
@@ -87,3 +91,5 @@ def record(profile: PomodoroProfile):
         f"PHOTO PER SEC: {total_time/profile.duration}\n")
 
     print("All done!")
+
+    return -1 if interrupted else 0
