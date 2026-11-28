@@ -34,7 +34,7 @@ def timer(seconds, run_event):
 
     sys.stdout.write("\rComplete!\n")
 
-def main():
+def main(loop):
     profile = read_profile()
     while True:
 
@@ -48,13 +48,12 @@ def main():
         try:
             r.join()
             t.join()
+            notify("Break time!")
         except KeyboardInterrupt:
             print("\nCancelling operation...")
             run_event.clear()
             r.join()
             t.join()
-        
-        notify("Break time!")
 
         break_start_time = time()
         caption = input("It's break time! What did you get done this period?\n\n")
@@ -62,12 +61,15 @@ def main():
             file.write(caption+'\n')
         print("Good work!")
 
-        time_remaining = break_start_time - time() + profile.duration_break
-        print(f"You have {time_remaining} seconds until your next work period.")
-        if time_remaining > 0:
-            sleep(time_remaining)
+        if loop:
+            time_remaining = break_start_time - time() + profile.duration_break
+            print(f"You have {time_remaining} seconds until your next work period.")
+            if time_remaining > 0:
+                sleep(time_remaining)
 
-        notify("Work time!")
+            notify("Work time!")
+        else:
+            break
 
 if __name__ == "__main__":
     initialize_directory(PomodoroProfile.output_path)
@@ -75,11 +77,12 @@ if __name__ == "__main__":
 
     parser = ArgumentParser()
     parser.add_argument("-c", "--configure", help="Configure pomodoro/recording settings", action="count", default=0)
+    parser.add_argument("-l", "--loop", help="Loop pomodoro timer", action="count", default=0)
     args = parser.parse_args()
     
     if args.configure:
         create_profile()
     else:
-        main()
+        main(args.loop)
 
     print("Program ending")
