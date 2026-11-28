@@ -1,5 +1,6 @@
 import sys
 
+from notifypy import Notify
 from pymonctl import getAllMonitors
 from recorder import record
 from timelapse_profile import TimelapseProfile
@@ -71,6 +72,11 @@ def main():
             profile = create_profile()
 
         record(profile)
+        
+        notification = Notify()
+        notification.title = "POMODORO-EX"
+        notification.message = "Break time!"
+        notification.send()
 
         print("Recording finished!")
         if yes_or_no("Would you like to record another?"):
