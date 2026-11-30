@@ -1,3 +1,4 @@
+import multiprocessing
 import sys
 import threading
 from argparse import ArgumentParser
@@ -36,6 +37,8 @@ def timer(seconds, run_event):
 
 def main(loop):
     profile = read_profile()
+    if not profile:
+        return
     while True:
 
         run_event = threading.Event()
@@ -72,6 +75,8 @@ def main(loop):
             break
 
 if __name__ == "__main__":
+    multiprocessing.freeze_support()
+    
     initialize_directory(PomodoroProfile.output_path)
     initialize_directory("data")
 

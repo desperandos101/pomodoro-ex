@@ -10,7 +10,6 @@ import numpy
 import pyscreenshot as ImageGrab
 from pomodoro_profile import PomodoroProfile
 
-mp.freeze_support()
 
 def schedule(r, interval, bbox, shared_list, lock):
     def grab(i):
